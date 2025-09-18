@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # Laravel
+  backend:
+    build:
+      context: ./backend
+    container_name: laravel-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./backend:/var/www
+    networks:
+      - app-network
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: projectSanctum
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    depends_on:
+      - db
+
+  # Angular
+  frontend:
+    build:
+      context: ./frontend
+    container_name: angular-app
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    networks:
+      - app-network
+
+  # Base de données
+  db:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: projectSanctum
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - app-network
+
+  # Mailpit (simulateur SMTP)
+  mailpit:
+    image: axllent/mailpit
+    container_name: mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    networks:
+      - app-network
+
+networks:
+  app-network:
+
+volumes:
+  db_data:

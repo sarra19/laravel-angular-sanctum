@@ -26,14 +26,12 @@ export class ProductService {
   }
 
   create(data: any): Observable<any> {
-    // Si data est un FormData, Angular gère le Content-Type automatiquement
     return this.http.post(this.api, data, { headers: this.getAuthHeaders() });
   }
 
  update(id: number, data: any): Observable<any> {
-  // Si data est FormData, ajouter _method
   if (data instanceof FormData) {
-    data.append('_method', 'PUT'); // Laravel traitera comme PUT
+    data.append('_method', 'PUT'); 
     return this.http.post(`${this.api}/${id}`, data, { headers: this.getAuthHeaders() });
   } else {
     // si JSON classique
